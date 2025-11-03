@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Practice Quiz 2 — No §2503</title>
+<style>
+:root{
+  --bg:#0f172a;--muted:#94a3b8;--text:#e5e7eb;
+  --accent:#60a5fa;--correct:#22c55e;--wrong:#ef4444;--border:#1f2937;
+}
+html,body{margin:0;padding:0;background:linear-gradient(180deg,var(--bg),#060b15 60%);
+  color:var(--text);font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,Arial;}
+.wrap{max-width:980px;margin:0 auto;padding:24px;}
+.hero{background:radial-gradient(1200px 400px at 20% -10%,rgba(96,165,250,0.12),transparent),
+             radial-gradient(900px 360px at 120% -10%,rgba(14,165,233,0.10),transparent);
+  border:1px solid var(--border);border-radius:18px;padding:28px;}
+h1{font-size:clamp(22px,3vw,32px);margin:0 0 4px 0}
+.sub{color:var(--muted);margin:6px 0 0 0}
+.badge{display:inline-block;font-size:12px;color:#c7d2fe;background:#1e1b4b;
+  border:1px solid #312e81;padding:4px 10px;border-radius:999px;margin-right:8px}
+.quiz{margin-top:22px;display:grid;gap:14px;}
+.card{background:rgba(255,255,255,0.02);border:1px solid var(--border);
+  border-radius:16px;padding:18px;}
+.qtitle{font-weight:600;margin:0 0 10px 0}
+.opts{display:grid;gap:10px;margin-top:8px}
+.opt{border:1px solid var(--border);border-radius:12px;
+  padding:12px 12px 12px 44px;position:relative;cursor:pointer;
+  background:rgba(255,255,255,0.01);}
+.opt:hover{transform:translateY(-1px);border-color:#324255}
+.opt input{position:absolute;left:12px;top:12px;accent-color:var(--accent)}
+.muted{color:var(--muted);font-size:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{appearance:none;border:1px solid #22406e;background:#0b1220;
+  color:var(--text);padding:12px 16px;border-radius:12px;cursor:pointer;font-weight:600;}
+button.primary{background:linear-gradient(180deg,#1e3a8a,#1f2957);border-color:#1f3b7a}
+.result{margin-top:20px;padding:18px;border:1px solid var(--border);
+  border-radius:16px;background:rgba(6,11,21,0.6)}
+.pill{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;margin-left:6px}
+.pill.ok{background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.5);color:#bbf7d0}
+.pill.no{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.5);color:#fecaca}
+.explain-item{border:1px dashed #334155;padding:12px;border-radius:12px;background:rgba(255,255,255,0.02);margin-top:8px}
+.k{font-family:monospace;background:rgba(255,255,255,0.04);padding:2px 6px;border-radius:6px}
+.correct{border-color:rgba(34,197,94,0.5)!important}
+.wrong{border-color:rgba(239,68,68,0.5)!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">Criminal Law • PA</div>
+    <div class="badge">Interactive A–D Quiz</div>
+    <h1>Practice Quiz 2 — §§5552, 2502, 2506, 3502 (No §2503)</h1>
+    <p class="sub">A–D questions, auto-scoring, and explanations.</p>
+  </div>
+
+  <form id="quizForm" class="quiz" novalidate></form>
+
+  <div class="controls">
+    <button type="button" class="primary" id="submitBtn">Submit Quiz</button>
+    <button type="button" id="resetBtn">Reset</button>
+    <span id="scoreBadge" class="pill" style="display:none"></span>
+  </div>
+
+  <div id="results" class="result" style="display:none"></div>
+</div>
+
+<script>
+const QUESTIONS = [
+{id:1,section:"§5552 Major Sexual Offenses",q:"What is the statute of limitations for Major Sexual Offenses under §5552?",choices:["10 years","12 years","15 years","No limitation"],answer:"B",explanation:"Major sexual offenses must be prosecuted within 12 years."},
+{id:2,section:"§5552 Major Sexual Offenses",q:"These provisions apply to victims over 18 except:",choices:["§3124.2 Institutional Sexual Assault","§3123 IDSI","§6312 Sexual Abuse of Children","§3125 Aggravated Indecent Assault"],answer:"C",explanation:"§6312 covers minors."},
+{id:3,section:"§5552 Exceptions (Minor Victims)",q:"A minor victim of §3126 Indecent Assault may have prosecution extended up to:",choices:["6 years","10 years","12 years after reaching 18 or age 55","20 years"],answer:"C",explanation:"Extended until the later of 12 years after turning 18 or until age 55."},
+{id:4,section:"§5552 Exceptions (Minor Victims)",q:"Which is not listed for minor victims?",choices:["§3127 Indecent Exposure","§4304 Endangering Welfare of Children","§3121 Rape","§6320 Sexual Exploitation of Children"],answer:"C",explanation:"Rape (adult-victim section) isn’t in this subset."},
+{id:5,section:"§5552 Victims 23 or Younger",q:"For victims 23 years or younger, prosecution may extend:",choices:["20 years after crime or 12 years after 24","12 years after the crime","Until victim turns 30","10 years"],answer:"A",explanation:"Special extension for victims ≤23."},
+{id:6,section:"§5552 Victims 23 or Younger",q:"Which offense is included?",choices:["§3126 Indecent Assault","§3127 Indecent Exposure","§3128 Harassment","§4304 EWOC"],answer:"A",explanation:"Indecent Assault is covered."},
+{id:7,section:"Felony & Misdemeanor Maximums",q:"Maximum for an F1 offense?",choices:["10 years","15 years","20 years","7 years"],answer:"C",explanation:"F1 max 20 years."},
+{id:8,section:"Felony & Misdemeanor Maximums",q:"Which matches correctly?",choices:["M1 – 2 yrs","F3 – 7 yrs","M3 – 90 days","F2 – 5 yrs"],answer:"B",explanation:"F3 max 7 years."},
+{id:9,section:"Felony & Misdemeanor Maximums",q:"Max sentence for a Summary Offense?",choices:["60 days","90 days","1 year","2 years"],answer:"B",explanation:"Summary Offenses capped at 90 days."},
+{id:10,section:"§2502 Murder 1st",q:"First-degree murder involves:",choices:["Felony killing","Unintentional killing","Intentional, willful, deliberate, premeditated killing","Self-defense"],answer:"C",explanation:"Requires specific intent & premeditation."},
+{id:11,section:"§2502 Murder 1st",q:"Penalty for first-degree murder?",choices:["20 years","Life imprisonment or death","Life with parole","F1 max"],answer:"B",explanation:"Life or death penalty."},
+{id:12,section:"§2502 Murder 2nd",q:"Second-degree murder occurs when:",choices:["Accidental","During perpetration of a felony","With malice no premeditation","Self-defense"],answer:"B",explanation:"Felony murder."},
+{id:13,section:"§2502 Murder 2nd",q:"Penalty for second-degree murder?",choices:["Life without parole","40 years","Death penalty","10 years"],answer:"A",explanation:"Life without parole."},
+{id:14,section:"§2502 Murder 3rd",q:"Third-degree murder involves:",choices:["Premeditation","Felony commission","Malice without premeditation","Negligent passion killing"],answer:"C",explanation:"Malice, no premeditation."},
+{id:15,section:"§2502 Murder 3rd",q:"Third-degree murder graded as:",choices:["F3","F1","M1","F2"],answer:"B",explanation:"Graded F1."},
+{id:16,section:"§2506 Drug Delivery Resulting in Death",q:"Applies to:",choices:["Only illegal dealers","Doctors or dealers providing drugs causing death","Victims under 18 only","Intent to harm cases"],answer:"B",explanation:"Covers any delivery causing death."},
+{id:17,section:"§2506 Drug Delivery Resulting in Death",q:"Grading for this offense:",choices:["F2","F1 with up to 40 years","F3","M1"],answer:"B",explanation:"F1 up to 40 years."},
+{id:18,section:"§2506 Drug Delivery Resulting in Death",q:"If victim under 13:",choices:["Murder 1st","Murder 3rd","Manslaughter","Aggravated Assault"],answer:"B",explanation:"Elevates to 3rd-degree murder."},
+{id:19,section:"§3502 Burglary",q:"Adapted structure with person present/injury threatened:",choices:["F2","F3","F1","M1"],answer:"C",explanation:"F1 when adapted & occupied."},
+{id:20,section:"§3502 Burglary",q:"Not adapted, no one present:",choices:["F1","F2","M1","S/O"],answer:"B",explanation:"F2 grading."},
+{id:21,section:"§3502 Burglary",q:"Intent to steal narcotics:",choices:["F2","F3","F1","M1"],answer:"C",explanation:"Targeting narcotics = F1."}
+];
+
+function renderQuiz(){
+  const form=document.getElementById('quizForm');
+  form.innerHTML='';
+  QUESTIONS.forEach((q,i)=>{
+    const card=document.createElement('div');card.className='card';
+    const title=document.createElement('div');title.className='qtitle';title.textContent=(i+1)+'. '+q.q;
+    const section=document.createElement('div');section.className='muted';section.textContent=q.section;
+    const opts=document.createElement('div');opts.className='opts';
+    q.choices.forEach((c,idx)=>{
+      const label=document.createElement('label');label.className='opt';
+      const input=document.createElement('input');input.type='radio';input.name='q'+q.id;
+      const letter=String.fromCharCode(65+idx);input.value=letter;
+      const txt=document.createElement('span');txt.innerHTML='<span class="k">'+letter+'.</span> '+c;
+      label.appendChild(input);label.appendChild(txt);opts.appendChild(label);
+    });
+    card.appendChild(title);card.appendChild(section);card.appendChild(opts);form.appendChild(card);
+  });
+}
+function grade(){
+  const wrong=[];let correct=0;
+  QUESTIONS.forEach(q=>{
+    const selected=document.querySelector('input[name="q'+q.id+'"]:checked');
+    const val=selected?selected.value:null;
+    if(val===q.answer)correct++;else wrong.push(q.id);
+    const opts=document.querySelectorAll('input[name="q'+q.id+'"]');
+    opts.forEach(opt=>{
+      const lab=opt.parentElement;
+      lab.classList.remove('correct','wrong');
+      if(opt.value===q.answer)lab.classList.add('correct');
+      else if(opt.checked)lab.classList.add('wrong');
+      opt.disabled=true;
+    });
+  });
+  const pct=Math.round(correct/QUESTIONS.length*100);
+  const badge=document.getElementById('scoreBadge');
+  badge.style.display='inline-block';badge.textContent='Score: '+correct+'/'+QUESTIONS.length+' ('+pct+'%)';
+  badge.className='pill '+(pct>=70?'ok':'no');
+  const res=document.getElementById('results');
+  if(wrong.length===0){res.innerHTML='<h3>Perfect! 🎉</h3><div class="muted">All correct.</div>';res.style.display='block';return;}
+  let html='<h3>Review your misses</h3>';
+  wrong.forEach(id=>{
+    const q=QUESTIONS.find(x=>x.id===id);
+    html+=`<div class="explain-item"><strong>${q.section}</strong><div>${q.q}</div><div>Your answer wrong. Correct: <span class="k">${q.answer}</span></div><div>${q.explanation}</div></div>`;
+  });
+  res.innerHTML=html;res.style.display='block';
+}
+function resetQuiz(){renderQuiz();document.getElementById('results').style.display='none';document.getElementById('scoreBadge').style.display='none';}
+document.getElementById('submitBtn').addEventListener('click',grade);
+document.getElementById('resetBtn').addEventListener('click',resetQuiz);
+renderQuiz();
+</script>
+</body>
+</html>
+
+
